@@ -1,6 +1,7 @@
 // path: src/router/index.ts
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuth } from '@/stores/auth'
+import { CURRENCY_ENABLED } from '@/lib/features'
 
 const routes = [
   { path: '/login', component: () => import('@/pages/Login.vue') },
@@ -51,7 +52,7 @@ const routes = [
     component: () => import('@/pages/CurrencyOps.vue'),
     meta: { requiresAuth: true },
   },
-    { path: '/:pathMatch(.*)*', redirect: '/' },
+  { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 
 const router = createRouter({
@@ -70,6 +71,11 @@ router.beforeEach((to) => {
   if (requiresAuth && !isAuthenticated) {
     // Nếu route yêu cầu đăng nhập mà người dùng chưa đăng nhập -> về trang login
     return { path: '/login', query: { redirect: to.fullPath } }
+  }
+
+  if (!CURRENCY_ENABLED && to.path.startsWith('/currency/')) {
+    // Mảng currency đang tạm tắt (xem src/lib/features.ts)
+    return '/'
   }
 
   if (to.path === '/login' && isAuthenticated) {
