@@ -15,7 +15,10 @@
                   <n-icon><HomeIcon /></n-icon><span>Dashboard</span>
                 </RouterLink>
                 <RouterLink
-                  v-if="permissions.hasPermissionForCurrency('currency:create_orders')"
+                  v-if="
+                    CURRENCY_ENABLED &&
+                    permissions.hasPermissionForCurrency('currency:create_orders')
+                  "
                   to="/currency/create-orders"
                   class="menu-item"
                 >
@@ -23,9 +26,10 @@
                 </RouterLink>
                 <RouterLink
                   v-if="
-                    permissions.hasPermissionForCurrency('currency:view_orders') ||
-                    permissions.hasPermissionForCurrency('currency:exchange_orders') ||
-                    permissions.hasPermissionForCurrency('currency:view_inventory')
+                    CURRENCY_ENABLED &&
+                    (permissions.hasPermissionForCurrency('currency:view_orders') ||
+                      permissions.hasPermissionForCurrency('currency:exchange_orders') ||
+                      permissions.hasPermissionForCurrency('currency:view_inventory'))
                   "
                   to="/currency/ops"
                   class="menu-item"
@@ -141,6 +145,7 @@
 import ErrorBoundary from '@/components/ErrorBoundary.vue'
 import { useAuth } from '@/stores/auth'
 import { usePermissions } from '@/composables/usePermissions'
+import { CURRENCY_ENABLED } from '@/lib/features'
 import {
   AnalyticsOutline as AnalyticsIcon,
   ArchiveOutline as ArchiveIcon,
@@ -172,7 +177,6 @@ const router = useRouter()
 const auth = useAuth()
 const permissions = usePermissions()
 const { message } = createDiscreteApi(['message'])
-
 
 const roleDisplay: Record<string, { icon: Component; color: string }> = {
   admin: { icon: DiamondOutline, color: '#d946ef' },
